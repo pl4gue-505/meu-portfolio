@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PediCare - Gestão de Saúde Infantil Natural</title>
+    <style>
+        :root {
+            --primary: #2c8ed6;
+            --secondary: #28a745;
+            --danger: #d9534f;
+            --warning: #f37021;
+            --light: #f8f9fa;
+            --dark: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #e9eff5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 { color: var(--primary); border-bottom: 2px solid var(--light); padding-bottom: 10px; }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: var(--dark); }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .symptom-item {
+            background: var(--light);
+            padding: 8px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .btn-check {
+            grid-column: span 2;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        #result-box {
+            grid-column: span 2;
+            display: none;
+            background: #fff3cd;
+            border-left: 5px solid var(--warning);
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85em; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+        th { background: var(--secondary); color: white; }
+
+        .disclaimer {
+            grid-column: span 2;
+            font-size: 0.8em;
+            color: #666;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .metodo-box {
+            font-size: 0.8em;
+            color: #555;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+            #result-box, .disclaimer { grid-column: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <header style="text-align: center; margin-bottom: 30px;">
+        <h1 style="color: var(--primary); margin: 0;">👶 PediCare</h1>
+        <p>Controle de Saúde e Sintomas Infantil (Foco em Ervas Medicinais)</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="card">
+    <h2>👤 Cadastro</h2>
+    <div class="form-group">
+        <label>Nome</label>
+        <input type="text" id="nome_paciente" placeholder="Nome do paciente">
+    </div>
+    <div class="form-group">
+        <label>Idade / Peso</label>
+        <div style="display: flex; gap: 10px;">
+            <input type="text" id="idade_paciente" placeholder="Idade">
+            <input type="text" id="peso_paciente" placeholder="Peso">
+        </div>
+    </div>
+</div>
+            <div class="form-group">
+                <label>Alergias Conhecidas</label>
+                <input type="text" placeholder="Ex: Pólen, Mel, Alguma Erva...">
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🤒 Relatar Sintomas</h2>
+            <div class="symptoms-grid">
+    <div class="symptom-item"><input type="checkbox" class="symptom" value="Febre"> Febre/Gripe</div>
+    <div class="symptom-item"><input type="checkbox" class="symptom" value="Tosse"> Tosse/Catarro</div>
+    <div class="symptom-item"><input type="checkbox" class="symptom" value="Gases"> Gases/Cólica</div>
+    <div class="symptom-item"><input type="checkbox" class="symptom" value="Garganta"> Dor de Garganta</div>
+    <div class="symptom-item"><input type="checkbox" class="symptom" value="Pressão Alta"> Pressão Alta</div>
+    <div class="symptom-item"><input type="checkbox" class="symptom" value="Pressão Baixa"> Pressão Baixa</div>
+    <div class="symptom-item"><input type="checkbox" class="symptom" value="Pele"> Pele/Cortes/Roxos</div>
+    <div class="symptom-item"><input type="checkbox" class="symptom" value="Dor Muscular"> Dor Muscular</div>
+    <div class="symptom-item"><input type="checkbox" class="symptom" value="Insônia"> Insônia/Agitação</div>
+    <div class="symptom-item"><input type="checkbox" class="symptom" value="Digestão"> Má Digestão/Azia</div>
+    <div class="symptom-item"><input type="checkbox" class="symptom" value="Rins"> Rins/Inchaço</div>
+    <div class="symptom-item"><input type="checkbox" class="symptom" value="Enjoo"> Enjoo/Náusea</div>
+</div>
+            <button class="btn-check" onclick="analisarSintomas()">Analisar e Ver Orientações</button>
+        </div>
+
+        <div id="result-box" class="card">
+            <h3 id="res-title">Orientações de Cuidado Natural</h3>
+            <p id="res-desc"></p>
+            <div id="res-meds"></div>
+        </div>
+
+        <div class="card" style="grid-column: span 2;">
+            <h2>🌿 Guia Informativo de Ervas Medicinais (Brasil)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Erva Medicinal</th>
+                        <th>Indicação</th>
+                        <th>Passo a Passo (Método Correto)</th>
+                    </tr>
+                </thead>
+                <tbody>
+    <tr><td><strong>Guaco</strong></td><td>Tosse/Catarro</td><td><strong>Infusão:</strong> Ferva 150ml de água, desligue e adicione 1 colher de folhas. Abafe por 10 min e coe.</td></tr>
+    <tr><td><strong>Eucalipto</strong></td><td>Congestão Nasal</td><td><strong>Inalação:</strong> Ferva 500ml de água com 5 folhas. Desligue e respire o vapor (mantenha distância segura).</td></tr>
+    <tr><td><strong>Poejo</strong></td><td>Gripe/Resfriado</td><td><strong>Infusão:</strong> 1 colher de chá de folhas para 1 xícara de água fervente. Abafe por 5 min.</td></tr>
+    <tr><td><strong>Assa-peixe</strong></td><td>Bronquite/Tosse</td><td><strong>Decocção:</strong> Ferva 2 folhas picadas em 200ml de água por 5 min. Coe e tome morno.</td></tr>
+    <tr><td><strong>Vick (Hortelã-pimenta)</strong></td><td>Sinusite</td><td><strong>Infusão:</strong> 1 colher de folhas em água quente. O mentol ajuda a abrir as vias aéreas.</td></tr>
+
+    <tr><td><strong>Camomila</strong></td><td>Cólica/Sono</td><td><strong>Infusão:</strong> Coloque 1 colher de flores na xícara, jogue água fervente e abafe por 5 min.</td></tr>
+    <tr><td><strong>Erva-doce</strong></td><td>Gases</td><td><strong>Decocção Leve:</strong> Ferva 1 colher de sementes em 200ml de água por 3 min e abafe por 5 min.</td></tr>
+    <tr><td><strong>Boldo-do-chile</strong></td><td>Má Digestão</td><td><strong>Infusão:</strong> 1 folha média para 200ml de água fervente. Abafe por 10 min e tome sem adoçar.</td></tr>
+    <tr><td><strong>Espinheira-santa</strong></td><td>Azia/Gastrite</td><td><strong>Infusão:</strong> 1 colher de sobremesa de folhas em 150ml de água fervente. Abafe por 10 min.</td></tr>
+    <tr><td><strong>Gengibre</strong></td><td>Náuseas/Enjoo</td><td><strong>Decocção:</strong> Ferva 2cm da raiz picada em 250ml de água por 8 min.</td></tr>
+    <tr><td><strong>Louro</strong></td><td>Digestão Lenta</td><td><strong>Infusão:</strong> 2 folhas secas para uma xícara de água fervente. Deixe descansar por 10 min.</td></tr>
+    <tr><td><strong>Hortelã-comum</strong></td><td>Vermífugo/Digestão</td><td><strong>Infusão:</strong> 10 folhas frescas em 200ml de água quente. Abafe por 7 min.</td></tr>
+
+    <tr><td><strong>Barbatimão</strong></td><td>Frieira/Cortes</td><td><strong>Banho Local:</strong> Ferva a casca na água por 10 min (Decocção). Use o líquido morno.</td></tr>
+    <tr><td><strong>Calêndula</strong></td><td>Pele Irritada</td><td><strong>Compressa:</strong> Faça infusão forte, deixe esfriar e aplique com algodão na pele.</td></tr>
+    <tr><td><strong>Babosa (Aloe Vera)</strong></td><td>Queimadura Leve</td><td><strong>Uso Externo:</strong> Corte a folha, extraia o gel transparente e aplique direto na pele limpa.</td></tr>
+    <tr><td><strong>Confrei</strong></td><td>Contusão/Roxo</td><td><strong>Cataplasma:</strong> Amasse as folhas frescas e aplique sobre o local (não usar em feridas abertas).</td></tr>
+    <tr><td><strong>Arnica</strong></td><td>Pancadas/Dor</td><td><strong>Compressa:</strong> Use a tintura diluída ou a infusão das flores apenas sobre a pele íntegra.</td></tr>
+    <tr><td><strong>Aroeira</strong></td><td>Ginecológico/Pele</td><td><strong>Banho de Assento:</strong> Ferva as cascas por 15 min. Use a água morna após coar.</td></tr>
+
+    <tr><td><strong>Capim-limão</strong></td><td>Ansiedade/Sono</td><td><strong>Infusão:</strong> Pique as folhas, abafe em água quente por 5 min e tome antes de deitar.</td></tr>
+    <tr><td><strong>Passiflora (Maracujá)</strong></td><td>Agitação</td><td><strong>Infusão:</strong> 1 colher de sopa de folhas secas em 200ml de água fervente por 10 min.</td></tr>
+    <tr><td><strong>Melissa (Erva-cidreira)</strong></td><td>Estresse Infantil</td><td><strong>Infusão:</strong> 1 colher de chá de folhas para 150ml de água fervente. Sabor suave.</td></tr>
+    <tr><td><strong>Mulungu</strong></td><td>Insônia Forte</td><td><strong>Decocção:</strong> Ferva a casca por 5 min em 200ml de água. Tome antes de dormir.</td></tr>
+    <tr><td><strong>Valeriana</strong></td><td>Tensão Nervosa</td><td><strong>Infusão:</strong> 1 colher de chá de raízes secas em 200ml de água fervente por 15 min.</td></tr>
+
+    <tr><td><strong>Sete-sangrias</strong></td><td>Pressão Alta</td><td><strong>Infusão:</strong> 1 colher de chá em água fervente, abafe por 10 min e coe.</td></tr>
+    <tr><td><strong>Alecrim</strong></td><td>Pressão Baixa</td><td><strong>Infusão:</strong> Um ramo fresco na água quente por 5 min. Ajuda no foco e disposição.</td></tr>
+    <tr><td><strong>Malva</strong></td><td>Dor de Garganta</td><td><strong>Gargarejo:</strong> Infusão forte de folhas. Use morno para gargarejar 3x ao dia.</td></tr>
+    <tr><td><strong>Erva-baleeira</strong></td><td>Dor Muscular</td><td><strong>Compressa:</strong> Infusão de 2 folhas picadas por 10 min. Aplique o pano embebido no local.</td></tr>
+    <tr><td><strong>Quebra-pedra</strong></td><td>Rins/Urinário</td><td><strong>Infusão:</strong> 1 colher de chá da planta inteira em 200ml de água fervente.</td></tr>
+    <tr><td><strong>Dente-de-leão</strong></td><td>Diurético</td><td><strong>Infusão:</strong> 1 colher de sopa de folhas em 200ml de água fervente por 10 min.</td></tr>
+    <tr><td><strong>Cavalinha</strong></td><td>Retenção/Inchaço</td><td><strong>Infusão:</strong> 1 colher de sobremesa de haste seca para 200ml de água fervente.</td></tr>
+</tbody>
+    </table>
+</div>
+
+<script>
+    // Adicione este bloco extra na função analisarSintomas() para cobrir os novos casos
+    // Procure onde termina o último "if" e insira:
+
+    if (selecionados.includes('Manchas na Pele') || selecionados.includes('Assadura')) {
+        orientacao += "<li><strong>Calêndula ou Barbatimão:</strong> Podem ser usados para lavagem externa para acalmar a pele.</li>";
+    }
+    // (Mantenha o restante da lógica original de rolagem da tela)
+</script>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="disclaimer">
+            <p><strong>ATENÇÃO:</strong> O uso de plantas medicinais em crianças deve ser cauteloso. 
+            <strong>Nunca utilize ervas em bebês menores de 6 meses sem orientação médica.</strong> 
+            Este guia é informativo. Se os sintomas persistirem ou houver sinais de alerta (falta de ar, desidratação, febre alta), procure um médico imediatamente.</p>
+        </div>
+    </div>
+<script>
+    // 1. Sua URL da planilha (Mantenha esta URL sempre atualizada)
+    const URL_PLANILHA = "https://script.google.com/macros/s/AKfycby1GHDq2xvzzNI-QzgyxXiE54gbLkWINwNIfUqy5-uLoo_CFY1vEluYd-4Yf3CJyNdb9Q/exec";
+
+    function analisarSintomas() {
+        // Captura os dados do cadastro (Cadastro do Paciente)
+        const nome = document.getElementById('nome_paciente').value;
+        const idade = document.getElementById('idade_paciente').value;
+        const peso = document.getElementById('peso_paciente').value;
+        
+        // Captura os sintomas selecionados (Checkboxes)
+        const selecionados = Array.from(document.querySelectorAll('.symptom:checked')).map(s => s.value);
+        const resultBox = document.getElementById('result-box');
+        const resDesc = document.getElementById('res-desc');
+
+        // Validação: impede o envio se não houver sintomas marcados
+        if (selecionados.length === 0) {
+            alert("Por favor, selecione ao menos um sintoma para análise.");
+            return;
+        }
+
+        // --- INÍCIO DA LÓGICA DE ENVIO PARA A PLANILHA ---
+        const dadosParaEnviar = {
+            nome: nome || "Não informado",
+            idade: idade || "Não informada",
+            peso: peso || "Não informado",
+            sintomas: selecionados.join(', ')
+        };
+
+        // Envia os dados via POST (silenciosamente)
+        fetch(URL_PLANILHA, {
+            method: 'POST',
+            mode: 'no-cors', // Obrigatório para integração com Google Apps Script
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dadosParaEnviar)
+        })
+        .then(() => console.log("Dados enviados com sucesso para a planilha!"))
+        .catch(err => console.error("Erro ao enviar para a planilha:", err));
+        // --- FIM DA LÓGICA DE ENVIO ---
+
+        // Exibição dos resultados na tela (Sua lógica original)
+        resultBox.style.display = 'block';
+        let html = "Para <strong>" + selecionados.join(', ') + "</strong>, as opções identificadas são:<br><ul>";
+        
+        if (selecionados.includes('Tosse') || selecionados.includes('Febre')) {
+            html += "<li><strong>Vias Respiratórias:</strong> Guaco, Eucalipto (inalação), Poejo, Assa-peixe ou Hortelã-pimenta.</li>";
+        }
+        if (selecionados.includes('Gases') || selecionados.includes('Garganta')) {
+            html += "<li><strong>Digestão e Garganta:</strong> Erva-doce, Camomila, Malva (gargarejo) ou Louro.</li>";
+        }
+        if (selecionados.includes('Digestão') || selecionados.includes('Enjoo')) {
+            html += "<li><strong>Estômago e Fígado:</strong> Boldo-do-chile, Espinheira-santa, Gengibre ou Hortelã-comum.</li>";
+        }
+        if (selecionados.includes('Insônia')) {
+            html += "<li><strong>Calmantes:</strong> Capim-limão, Melissa, Passiflora, Mulungu ou Valeriana.</li>";
+        }
+        if (selecionados.includes('Pele')) {
+            html += "<li><strong>Uso Tópico:</strong> Calêndula, Babosa, Confrei, Barbatimão ou Aroeira.</li>";
+        }
+        if (selecionados.includes('Dor Muscular')) {
+            html += "<li><strong>Dores e Inflamações:</strong> Erva-baleeira ou Arnica (uso externo apenas).</li>";
+        }
+        if (selecionados.includes('Pressão Alta') || selecionados.includes('Pressão Baixa')) {
+            html += "<li><strong>Sistema Circulatório:</strong> Sete-sangrias (Alta) ou Alecrim (Baixa).</li>";
+        }
+        if (selecionados.includes('Rins')) {
+            html += "<li><strong>Sistema Urinário:</strong> Quebra-pedra, Cavalinha ou Dente-de-leão.</li>";
+        }
+
+        html += "</ul><p style='font-size:0.9em; color:#d9534f;'><strong>Nota:</strong> Verifique o método de preparo (Infusão, Decocção ou Compressa) na tabela mestre abaixo.</p>";
+        
+        resDesc.innerHTML = html;
+        window.scrollTo({ top: resultBox.offsetTop, behavior: 'smooth' });
+    }
+</script>
+    
